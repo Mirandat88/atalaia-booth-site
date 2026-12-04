@@ -1,5 +1,7 @@
 # Consulta a nuvem (Supabase) 3 vezes por dia para o plano grátis não pausar o projeto por falta de uso. A cada 2 dias não bastou:
 # em 23/11/2026 o Supabase avisou que ia pausar (ele pede "algumas consultas por dia" e não diz o mínimo).
+# Em 04/12/2026 avisou de novo: a leitura anônima (zero linhas pelas regras de acesso) não contou. Agora grava de verdade:
+# chama bater(), que atualiza a tabela batimento (Software/Booth/nuvem/atalaia.sql) sem tocar nos dados do app.
 # Se a consulta falhar (nuvem pausada ou fora do ar), a execução falha e o GitHub avisa por e-mail.
 # shortcut: em repositório público o GitHub desliga agendamentos após 60 dias sem nenhum commit; cada publicação do painel
 # já conta, e o GitHub manda e-mail antes de desligar. Se o repositório ficar parado, reative em Actions.
@@ -16,12 +18,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: painel-fonte/nuvem.js
-      - name: Consultar a nuvem
+      - name: Gravar o batimento na nuvem
         run: |
           # endereço e chave pública vêm do painel, para não ficarem copiados em dois lugares
           url=$(grep -o 'https://[a-z0-9]*\.supabase\.co' painel-fonte/nuvem.js | head -1)
           key=$(grep -o 'sb_publishable_[A-Za-z0-9_-]*' painel-fonte/nuvem.js | head -1)
-          code=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 20 \
-            -H "apikey: $key" "$url/rest/v1/arquivos?select=caminho&limit=1")
+          code=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 20 -X POST \
+            -H "apikey: $key" -H "Content-Type: application/json" -d '{}' "$url/rest/v1/rpc/bater")
           echo "Resposta da nuvem: $code"
           test "$code" = 200
