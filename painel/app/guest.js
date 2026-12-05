@@ -386,6 +386,13 @@
   }
 
   $("runCancel").onclick = e => { e.stopPropagation(); cancel(); };
+  // foco do monitor: a câmera foca no rosto mais perto; quieto = lente em MF não derruba a foto que está sendo esperada
+  $("runFocus").onclick = e => {
+    e.stopPropagation();
+    if (!state.connected || $("runFocus").classList.contains("on")) return;
+    $("runFocus").classList.add("on");
+    send({ type: "autofocus", ms: 2000, quiet: true });
+  };
   run.onclick = e => e.stopPropagation(); // toque durante a sessão não começa outra
 
   host?.addEventListener("message", e => {
@@ -396,6 +403,8 @@
       case "error": if (waiting) { waiting.reject(new Error("A foto não saiu: " + m.message)); waiting = null; } break;
       case "sessionSaved": if (m.printed) toast(m.pdf ? "PDF salvo: " + m.pdf : "Imprimindo…"); break;
       case "layouts": layouts = m.list; assetsRoot = m.assetsRoot; break;
+      case "focused": $("runFocus").classList.remove("on"); break;
+      case "state": $("runFocus").hidden = !!m.webcam; break; // a webcam foca sozinha
     }
   });
 

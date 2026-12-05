@@ -147,10 +147,32 @@
     $("acInvites").querySelectorAll("[data-cancel]").forEach(b => (b.onclick = () => send({ type: "account.cancelInvite", email: m.invites[b.dataset.cancel].email })));
   }
 
+  // ---------- Equipamentos: o evento ativo e os números de cada PC da conta ----------
+  $("acPcSave").onclick = () => send({ type: "account.pcName", name: $("acPcName").value });
+  const LIVE_MIN = 20; // o equipamento avisa de 10 em 10 min: mais de 20 sem aviso = app fechado (ou sem internet)
+  function seen(v) {
+    if (!v) return "versão antiga: atualize para aparecer aqui";
+    const min = Math.max(0, Math.round((Date.now() - new Date(v)) / 60000));
+    return min < LIVE_MIN ? "● ligado" : min < 60 ? `visto há ${min} min` : min < 24 * 60 ? `visto há ${Math.round(min / 60)} h` : `visto em ${new Date(v).toLocaleDateString("pt-BR")}`;
+  }
+  function renderPcs(m) {
+    const live = p => p.visto && Date.now() - new Date(p.visto) < LIVE_MIN * 60000;
+    const list = [...m.list].sort((a, b) => live(b) - live(a) || (a.nome || a.pc).localeCompare(b.nome || b.pc));
+    $("acPcList").innerHTML = list.length ? list.map(p => `
+      <div class="adm-row${live(p) ? "" : " off"}">
+        <span><b>${esc(p.nome || p.pc)}</b>${p.pc === m.me ? " · este" : ""}<br><small>${p.nome ? esc(p.pc) + " · " : ""}${esc((p.versao || "").split("+")[0])} · ${seen(p.visto)}</small></span>
+        <span>${p.ativo ? `<b>${esc(p.evento || "Evento que ainda não chegou")}</b><br><small>${p.sessoes ?? 0} sessões · ${p.fotos ?? 0} fotos · ${p.impressoes ?? 0} impressões</small>` : "<small>Nenhum evento ativo</small>"}</span>
+      </div>`).join("") : `<p class="hint">Nenhum equipamento ainda.</p>`;
+    const mine = m.list.find(p => p.pc === m.me);
+    if (mine && document.activeElement !== $("acPcName")) $("acPcName").value = mine.nome ?? "";
+  }
+  setInterval(() => { if (!$("tab-account").hidden && acc?.ready && !document.hidden) send({ type: "account.pcs" }); }, 20000);
+
   host?.addEventListener("message", e => {
     const m = e.data;
     if (!$("login").hidden && (m.type === "error" || m.type === "info")) msg(m.message, m.type === "error"); // a tela de entrada cobre os avisos
     if (m.type === "members") return renderMembers(m);
+    if (m.type === "pcs") return renderPcs(m);
     if (m.type === "accountCode") return askCode(m.purpose, m.email);
     if (m.type !== "account") return;
     acc = m;
@@ -174,5 +196,5 @@
     $("lgCompany").hidden = entering || !m.logged || m.disabled || !m.needsCompany;
   }
 
-  document.addEventListener("screen", e => { if (e.detail === "account") send({ type: "account.members" }); });
+  document.addEventListener("screen", e => { if (e.detail === "account") { send({ type: "account.members" }); send({ type: "account.pcs" }); } });
 })();

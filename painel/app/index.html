@@ -114,6 +114,7 @@
     </div>
     <div class="run-pile" id="runPile"></div>
     <button class="run-cancel" id="runCancel" title="Encerrar a sessão" aria-label="Encerrar a sessão"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button class="run-cancel run-focus" id="runFocus" title="Focar (com o convidado no lugar)" aria-label="Focar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.5"/></svg></button>
     <div class="run-part" data-part="say"><p class="run-say" id="runSay"></p></div>
     <div class="run-part" data-part="count"><b class="run-count" id="runCount"></b></div>
     <div class="run-part" data-part="choose"><p class="run-title">Escolha o seu layout</p><div class="run-layouts" id="runLayouts"></div></div>
@@ -215,7 +216,9 @@
 
     <aside>
       <h2 style="margin-top:4px">Câmera</h2>
-      <div class="row"><span class="dot" id="camDot"></span><span id="camName">Desconectada</span></div>
+      <label for="camSource">Câmera usada</label>
+      <select id="camSource" title="Para testar sem a Canon, escolha a webcam do PC"><option value="">Canon (USB)</option></select>
+      <div class="row" style="margin-top:10px"><span class="dot" id="camDot"></span><span id="camName">Desconectada</span></div>
       <div class="row" style="margin-top:10px">
         <button id="btnConnect" class="f">Conectar</button>
         <button id="btnLive" disabled>Pausar ao vivo</button>
@@ -629,6 +632,12 @@
           <h2>Você</h2>
           <p class="uptxt" id="acWho"></p>
           <p class="hint" id="acState"></p>
+        </section>
+        <section class="evsec" id="acPcs">
+          <h2>Equipamentos</h2>
+          <p class="hint">O evento ativo de cada equipamento e os números dele. Atualiza depois de cada sessão; <b>ligado</b> = app aberto nos últimos 20 minutos.</p>
+          <div class="adm-list" id="acPcList"></div>
+          <div class="row" id="acPcRename" style="margin-top:12px"><input id="acPcName" maxlength="30" placeholder="Nome deste equipamento (ex.: Totem)" style="flex:1"><button class="ghost" id="acPcSave">Salvar nome</button></div>
         </section>
         <section class="evsec" id="acPeople" hidden>
           <h2>Pessoas da empresa</h2>

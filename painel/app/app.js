@@ -44,15 +44,15 @@ function renderState(s) {
   $("btnConnect").textContent = s.connected ? "Desconectar" : "Conectar";
   $("btnLive").disabled = !s.connected;
   $("btnLive").textContent = s.liveView ? "Pausar ao vivo" : "Ver ao vivo";
-  $("warnM").style.display = s.connected && !s.manual ? "block" : "none";
+  $("warnM").style.display = s.connected && !s.manual && !s.webcam ? "block" : "none";
   $("empty").hidden = s.connected && s.liveView;
   $("live").hidden = !(s.connected && s.liveView);
   $("rec").style.display = s.connected && s.liveView ? "flex" : "none";
   $("hung").style.display = s.hung ? "flex" : "none";
-  const canFocus = s.connected && s.liveView && !s.lensMF;
+  const canFocus = s.connected && s.liveView && !s.lensMF && !s.webcam; // a webcam foca sozinha
   $("btnAF").disabled = !canFocus || focusing;
   document.querySelectorAll(".focus button").forEach(b => (b.disabled = !canFocus));
-  $("btnZoom").disabled = !(s.connected && s.liveView);
+  $("btnZoom").disabled = !(s.connected && s.liveView) || s.webcam;
   $("btnZoom").classList.toggle("on", s.zoomed);
   $("warnMF").style.display = s.connected && s.lensMF ? "block" : "none";
   $("auto").checked = s.autoExposure;
@@ -65,8 +65,8 @@ function renderState(s) {
     else sel.innerHTML = "";
   }
   fillSelect($("profile"), s.profiles.map(p => ({ value: p, label: p })), s.lastProfile);
-  $("btnApply").disabled = !s.connected || !s.profiles.length;
-  $("btnSave").disabled = !s.connected;
+  $("btnApply").disabled = !s.connected || !s.profiles.length || s.webcam; // perfis são da Canon
+  $("btnSave").disabled = !s.connected || s.webcam;
   $("btnShoot").disabled = !s.connected || busy;
   if (s.countdown != null && document.activeElement !== $("countdown")) { $("countdown").value = s.countdown; showCountdown(); }
 }
@@ -116,6 +116,11 @@ host?.addEventListener("message", e => {
   const m = e.data;
   switch (m.type) {
     case "state": renderState(m); break;
+    case "cameras":
+      $("camSource").replaceChildren(new Option("Canon (USB)", ""), ...m.webcams.map(w => new Option("Webcam: " + w, w)));
+      if (m.current && !m.webcams.includes(m.current)) $("camSource").add(new Option("Webcam: " + m.current + " (desligada)", m.current));
+      $("camSource").value = m.current;
+      break;
     case "frame":
       $("live").src = "data:image/jpeg;base64," + m.data;
       if (m.sharpness != null) showSharpness(m.sharpness);
@@ -135,6 +140,7 @@ host?.addEventListener("message", e => {
   }
 });
 
+$("camSource").onchange = () => send({ type: "camera.choose", webcam: $("camSource").value });
 $("btnConnect").onclick = () => send({ type: state.connected ? "disconnect" : "connect" });
 $("btnLive").onclick = () => send({ type: "liveview", on: !state.liveView });
 for (const key of ["iso", "av", "tv", "wb"]) $(key).onchange = e => send({ type: "set", key, value: +e.target.value });

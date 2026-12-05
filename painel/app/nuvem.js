@@ -615,6 +615,12 @@ document.body.classList.add("panel", "web");
         await rpc("convidar", { email_pessoa: m.email, nivel_pessoa: m.nivel });
         out({ type: "info", message: `Convite feito. A pessoa cria a conta com ${m.email.trim().toLowerCase()} e já entra na empresa.` });
         return handleAccount({ type: "account.members" });
+      case "account.pcs": { // quadro Equipamentos: a ficha que cada equipamento sobe (pcs/<PC>.json, CloudSync.WritePcStatus)
+        if (!me) return;
+        const names = new Map((await events()).map(e => [e.id, e.name]));
+        const list = (await Promise.all(under("pcs/").filter(p => p.endsWith(".json")).map(p => json(p).catch(() => null)))).filter(Boolean);
+        return out({ type: "pcs", me: null, list: list.map(p => ({ ...p, evento: names.get(p.ativo) ?? null })) });
+      }
       case "account.cancelInvite": await rest("convites?email=eq." + encodeURIComponent(m.email), "DELETE"); return handleAccount({ type: "account.members" });
       case "account.setMember":
         await rpc("alterar_membro", { pessoa: m.id, nivel_pessoa: m.nivel, desativar: m.disabled });
@@ -660,6 +666,7 @@ document.body.classList.add("panel", "web");
   document.addEventListener("DOMContentLoaded", () => {
     document.title = "Atalaia Booth — Painel";
     $("home").hidden = true; // o painel não tem tela de espera (o “Ver” dos temas mostra a prévia)
+    $("acPcRename").hidden = true; // o nome do equipamento é dado no próprio equipamento (Conta → Equipamentos)
     const hint = document.querySelector("#evList .lib-head .hint");
     if (hint) hint.innerHTML = "Tudo o que você cria aqui aparece nos equipamentos da empresa em segundos. Ativar o evento é feito no equipamento.";
   });

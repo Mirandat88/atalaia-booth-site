@@ -595,6 +595,9 @@ button.sizelock.on{border-color:var(--champ);color:var(--champ)}
 .run-cancel{position:absolute;top:24px;left:26px;z-index:4;width:50px;height:50px;padding:0;border-radius:50%;border:1px solid color-mix(in srgb,var(--h-text) 25%,transparent);background:var(--h-btn);color:var(--h-text);opacity:.4;display:flex;align-items:center;justify-content:center}
 .run-cancel:hover{opacity:.9}
 .run-cancel svg{width:22px;height:22px}
+.run-focus{top:86px}
+.run-focus.on{opacity:.9;animation:runFocusPulse .6s ease-in-out infinite alternate}
+@keyframes runFocusPulse{to{opacity:.35}}
 .run-title{font:var(--h-font);font-size:clamp(36px,3.6vw,64px);color:var(--h-text)}
 .run-layouts{display:flex;gap:30px;flex-wrap:wrap;justify-content:center}
 .runpick{background:var(--h-btn);border:2px solid color-mix(in srgb,var(--h-accent) 55%,transparent);border-radius:18px;padding:20px 22px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--h-text);text-transform:none;letter-spacing:0;font:500 20px var(--sans);cursor:pointer}
@@ -629,7 +632,7 @@ button.sizelock.on{border-color:var(--champ);color:var(--champ)}
 .run-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:6}
 .run-mini{position:relative;z-index:3;filter:drop-shadow(0 14px 34px rgba(0,0,0,.55))}
 .run-mini canvas{display:block}
-.guest-run[data-part=choose] .run-mini,.guest-run[data-part=result] .run-mini,.guest-run[data-part=thanks] .run-mini,.guest-run[data-part=logo] .run-mini{display:none}
+.guest-run[data-part=choose] .run-mini,.guest-run[data-part=bg] .run-mini,.guest-run[data-part=result] .run-mini,.guest-run[data-part=thanks] .run-mini,.guest-run[data-part=logo] .run-mini{display:none}
 .run-mini-now{position:absolute;border:3px solid var(--h-accent);box-shadow:0 0 0 2px rgba(0,0,0,.35);animation:nowSlot 1.4s ease-in-out infinite}
 @keyframes nowSlot{50%{opacity:.35}}
 .run-shotbox{transform:rotate(-2.5deg)}
@@ -663,7 +666,7 @@ button.sizelock.on{border-color:var(--champ);color:var(--champ)}
 .run-liveqr span{font:500 12px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--h-accent);white-space:nowrap}
 .run-liveqr .qr{width:clamp(96px,min(8vw,13vh),150px);aspect-ratio:1;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .run-liveqr .qr svg{width:100%;height:100%;display:block}
-.guest-run:is([data-part=choose],[data-part=result],[data-part=thanks],[data-part=logo]) :is(.run-head,.run-side){display:none}
+.guest-run:is([data-part=choose],[data-part=bg],[data-part=result],[data-part=thanks],[data-part=logo]) :is(.run-head,.run-side){display:none}
 @media (orientation:portrait){
   .guest-run{--fr-top:9vh;--fr-side:var(--fr-gap);--fr-bottom:30vh}
   .run-side{top:auto;left:0;right:0;bottom:0;width:auto;height:var(--fr-bottom);flex-direction:row;gap:6vw;padding:2vh 0}
@@ -729,3 +732,4 @@ button.adm-row:hover { border-color: var(--champ); }
 .adm-row code { font: 500 16px/1.4 Consolas, monospace; letter-spacing: .12em; color: var(--champ); }
 .adm-row.eq .row { margin-top: 6px; }
 #acMembers .adm-row{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;align-items:center}
+#acPcList .adm-row{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;align-items:center}
