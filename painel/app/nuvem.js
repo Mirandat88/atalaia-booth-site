@@ -667,6 +667,15 @@ document.body.classList.add("panel", "web");
     document.title = "Atalaia Booth — Painel";
     $("home").hidden = true; // o painel não tem tela de espera (o “Ver” dos temas mostra a prévia)
     $("acPcRename").hidden = true; // o nome do equipamento é dado no próprio equipamento (Conta → Equipamentos)
+    // instalador para um PC novo: o da última versão publicada (Software\Booth\instalador\publicar-atualizacao.ps1)
+    const REL = "Mirandat88/atalaia-booth-atualizacoes";
+    let installer = `https://github.com/${REL}/releases/latest`; // sem resposta do GitHub: a página da versão, com o instalador nela
+    fetch(`https://api.github.com/repos/${REL}/releases/latest`).then(r => r.json()).then(r => {
+      const a = r.assets?.find(x => /Instalador.*cliente.*\.exe$/i.test(x.name));
+      if (a) { installer = a.browser_download_url; $("acDownload").textContent = `Baixar o Atalaia ${r.tag_name.replace(/^v/, "")} para outro PC`; }
+    }).catch(() => { });
+    $("acDownloadRow").hidden = false;
+    $("acDownload").onclick = () => { location.href = installer; };
     const hint = document.querySelector("#evList .lib-head .hint");
     if (hint) hint.innerHTML = "Tudo o que você cria aqui aparece nos equipamentos da empresa em segundos. Ativar o evento é feito no equipamento.";
   });
