@@ -670,19 +670,9 @@
 
   <div class="tab" id="tab-counters" hidden>
     <section class="counters">
-      <span class="eyebrow">Contadores do evento</span>
-      <h1 id="ctEvent"></h1>
-      <p class="hint" id="ctDate"></p>
-      <div class="tiles">
-        <div><b id="ctPhotos">0</b><span>Fotos tiradas</span></div>
-        <div><b id="ctSessions">0</b><span>Sessões</span><small id="ctStarted">concluídas</small></div>
-        <div><b id="ctCopies">0</b><span>Impressões</span><small id="ctSheets">papéis impressos</small></div>
-      </div>
-      <p class="hint">Os números deste evento ficam salvos na pasta do evento e podem ser zerados com a senha.</p>
-      <div class="row" style="margin-top:18px">
-        <button class="ghost" id="btnCtFolder">Abrir pasta do evento</button>
-        <button class="ghost" id="btnCtReset">Zerar contadores</button>
-      </div>
+      <span class="eyebrow">Eventos ativos</span>
+      <div id="ctCards"></div>
+      <p class="hint" id="ctNone" hidden>Nenhum evento ativo nos equipamentos agora.</p>
 
       <span class="eyebrow" style="display:block;margin-top:46px">Total de todos os eventos</span>
       <div class="tiles tiles-total">
@@ -690,7 +680,7 @@
         <div><b id="totSessions">0</b><span>Sessões</span></div>
         <div><b id="totCopies">0</b><span>Impressões</span></div>
       </div>
-      <p class="hint">Soma de todos os eventos, desde o começo. Este total <b>não pode ser zerado</b> — zerar um evento não muda ele.</p>
+      <p class="hint" id="totHint">Soma de todos os eventos, desde o começo. Este total <b>não pode ser zerado</b> — zerar um evento não muda ele.</p>
 
       <h2 style="margin-top:44px">Senha para zerar</h2>
       <p class="hint" id="pwHint"></p>

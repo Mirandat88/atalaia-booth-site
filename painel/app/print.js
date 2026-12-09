@@ -150,24 +150,31 @@
       ? `<b>${esc(m.name)}</b><span>${m.label.replaceAll(" · ", "/")} · ${PRODUCT[m.product]}${m.client ? " · " + esc(m.client) : ""}</span>`
       : `<b>Nenhum evento ativo</b><span>As fotos e impressões vão para a pasta “Teste”.</span>`;
     LayoutRender.setEvent({ evento: m.name, data: m.label, hashtag: m.hashtag });
-    $("ctEvent").textContent = m.name;
-    $("ctDate").textContent = `${m.label} · ${m.folder}`;
-    renderCounters(m.counters);
-    if (m.total) for (const [id, k] of [["totPhotos", "photosTaken"], ["totSessions", "sessions"], ["totCopies", "copies"]]) $(id).textContent = num(m.total[k]);
     refresh();
   }
 
-  function renderCounters(c) {
-    $("ctSessions").textContent = num(c.sessions);
-    $("ctStarted").textContent = c.started > c.sessions ? `concluídas · ${num(c.started)} iniciadas` : "concluídas";
-    $("ctCopies").textContent = num(c.copies);
-    $("ctSheets").textContent = `papéis impressos · ${c.sheets === 1 ? "1 envio" : num(c.sheets) + " envios"}`;
-    $("ctPhotos").textContent = num(c.photosTaken);
+  // aba Contadores: um card por evento ativo (em qualquer equipamento, números somados) e o total de todos os eventos
+  function renderBoard(b) {
+    const tile = (v, label) => `<div><b>${num(v)}</b><span>${label}</span></div>`;
+    $("ctCards").innerHTML = b.cards.map(c => `
+      <article class="ctcard">
+        <h2>${esc(c.name)}</h2>
+        <p class="hint">${c.date} · ativo em ${c.on.map(esc).join(", ")}</p>
+        <div class="tiles">${tile(c.photos, "Fotos tiradas")}${tile(c.sessions, "Sessões")}${tile(c.prints, "Impressões")}</div>
+        ${c.pcs ? `<p class="hint">${c.pcs.map(p => `<b>${esc(p.name)}</b>: ${num(p.photos)} fotos · ${num(p.sessions)} sessões · ${num(p.prints)} impressões`).join("<br>")}</p>` : ""}
+        ${c.here ? `<div class="row" style="margin-top:14px"><button class="ghost" id="btnCtFolder">Abrir pasta do evento</button><button class="ghost" id="btnCtReset">Zerar contadores deste equipamento</button></div>` : ""}
+      </article>`).join("");
+    $("ctNone").hidden = b.cards.length > 0;
+    if ($("btnCtFolder")) { $("btnCtFolder").onclick = () => send({ type: "openEventFolder" }); $("btnCtReset").onclick = askReset; }
+    $("totPhotos").textContent = num(b.photos);
+    $("totSessions").textContent = num(b.sessions);
+    $("totCopies").textContent = num(b.prints);
+    $("totHint").innerHTML = `Soma de todos os eventos, desde o começo${b.pcs > 1 ? `, dos ${b.pcs} equipamentos` : ""}. Este total <b>não pode ser zerado</b> — zerar um evento não muda ele.`;
   }
 
   // ---------- zerar contadores (com senha) ----------
 
-  $("btnCtReset").onclick = () => {
+  const askReset = () => {
     if (!ev?.hasPassword) { toast(ev?.eventPassword ? "Crie a senha do evento em Eventos → Editar." : "Cadastre a senha abaixo antes de zerar os contadores.", true); return; }
     $("resetWhat").textContent = `Os números do evento “${ev.name}” voltam a 0. As fotos e impressões da pasta não são apagadas.`;
     $("pwReset").value = "";
@@ -188,12 +195,13 @@
   $("printer").onchange = $("copies").onchange = savePrintSettings;
   $("prLayout").onchange = refresh;
   $("btnGoEvents").onclick = () => showTab("events");
-  $("btnEvFolder").onclick = $("btnCtFolder").onclick = () => send({ type: "openEventFolder" });
+  $("btnEvFolder").onclick = () => send({ type: "openEventFolder" });
 
   host?.addEventListener("message", e => {
     const m = e.data;
     switch (m.type) {
       case "printers": renderPrinters(m); break;
+      case "board": renderBoard(m.board); break;
       case "printPreview": showPreview(m); break;
       case "event":
         renderEvent(m);
@@ -202,8 +210,7 @@
         $("modalReset").hidden = true;
         break;
       case "counters":
-        renderCounters(m.counters);
-        if (!$("tab-counters").hidden) send({ type: "event.get" }); // atualiza o total também
+        if (!$("tab-counters").hidden) send({ type: "counters.board" }); // atualiza os cards e o total
         break;
       case "layouts": {
         const keep = $("prLayout").value;
@@ -228,7 +235,9 @@
 
   document.addEventListener("screen", e => {
     if (e.detail === "print") send({ type: "layouts.list" });
-    if (e.detail === "counters") send({ type: "event.get" });
+    if (e.detail === "counters") { send({ type: "event.get" }); send({ type: "counters.board" }); }
   });
+  // os números dos outros equipamentos chegam pela nuvem (a cada 20 s): com a aba aberta, acompanha
+  setInterval(() => { if (!$("tab-counters").hidden && !document.hidden) send({ type: "counters.board" }); }, 20000);
   send({ type: "event.get" });
 })();

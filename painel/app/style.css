@@ -733,3 +733,7 @@ button.adm-row:hover { border-color: var(--champ); }
 .adm-row.eq .row { margin-top: 6px; }
 #acMembers .adm-row{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;align-items:center}
 #acPcList .adm-row{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;align-items:center}
+
+/* aba Contadores: um card por evento ativo nos equipamentos */
+.ctcard{margin:14px 0 26px}
+.ctcard h2{margin:0 0 4px}
