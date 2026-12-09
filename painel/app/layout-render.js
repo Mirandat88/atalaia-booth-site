@@ -213,11 +213,14 @@ const LayoutRender = (() => {
     }
   }
 
+  /** Metade direita da folha: na tirinha com 2ª tira (folha mista), a outra moldura, com as mesmas fotos e textos. */
+  const rightHalf = layout => layout.format === "strip" && layout.overlayImage2 ? { ...layout, overlayImage: layout.overlayImage2 } : layout;
+
   /**
    * Desenha o layout num canvas.
    * opts.scale: 1 = tamanho real (300 dpi) · opts.photos: endereços das fotos (vazio = números no lugar)
-   * opts.sheet: folha de impressão (a tirinha sai duas vezes lado a lado, para o corte no meio; o polaroide também,
-   *   mas com outra foto na metade da direita: opts.photos2)
+   * opts.sheet: folha de impressão (a tirinha sai duas vezes lado a lado, para o corte no meio — com a moldura
+   *   overlayImage2 na direita, se houver; o polaroide também, mas com outra foto na metade da direita: opts.photos2)
    */
   async function render(layout, assets, opts = {}) {
     const f = FORMATS[layout.format];
@@ -230,7 +233,7 @@ const LayoutRender = (() => {
     const ctx = canvas.getContext("2d");
     ctx.imageSmoothingQuality = "high";
     await drawOne(ctx, layout, assets, { scale, photos, data, ox: 0 });
-    if (twice) await drawOne(ctx, layout, assets, { scale, photos: opts.photos2 ?? photos, data, ox: f.w * scale });
+    if (twice) await drawOne(ctx, rightHalf(layout), assets, { scale, photos: opts.photos2 ?? photos, data, ox: f.w * scale });
     if (twice && layout.format === "polaroid") { // marquinhas do corte manual no meio (só nas pontas)
       const x = f.w * scale, m = 30 * scale;
       ctx.strokeStyle = "rgba(0,0,0,.35)";
@@ -240,5 +243,5 @@ const LayoutRender = (() => {
     return canvas;
   }
 
-  return { FORMATS, render, loadImage, sampleData, setEvent, stackOf };
+  return { FORMATS, render, loadImage, sampleData, setEvent, stackOf, rightHalf };
 })();

@@ -5,6 +5,7 @@
   let signup = false, acc = null, pending = null; // pending: esperando o código do e-mail ({ purpose, email })
   let signupPass = ""; // a senha que acabou de criar: depois de abrir o link, “Entrar” usa ela (sem digitar de novo)
   let chosen = null, other = false; // login guardado escolhido (que pede senha) / “Entrar com outra conta”
+  $("lgKeepRow").hidden = !!window.PANEL;
   $("lgShow").onclick = () => {
     const show = $("lgPass").type === "password";
     $("lgPass").type = show ? "text" : "password";
@@ -25,6 +26,8 @@
     $("lgGo").textContent = s ? "Criar conta" : "Entrar";
     $("lgMode").textContent = s ? "Já tenho conta" : "Criar conta";
     $("lgPass").autocomplete = s ? "new-password" : "current-password";
+    $("lgKeepRow").hidden = s || !!window.PANEL; // só ao entrar no equipamento (no painel, quem guarda é o navegador)
+    $("lgKeep").checked = false;
     msg("");
   };
   $("lgMode").onclick = () => {
@@ -37,12 +40,12 @@
   function renderSaved(logins) {
     $("lgSavedList").innerHTML = logins.map((l, i) => `
       <div class="row" style="flex-wrap:nowrap;gap:6px">
-        <button class="lg-pick" data-i="${i}"><b>${esc(l.name || l.email)}</b><small>${LEVEL[l.level]}${l.level === "operador" ? "" : " · senha"}</small></button>
+        <button class="lg-pick" data-i="${i}"><b>${esc(l.name || l.email)}</b><small>${LEVEL[l.level]}${l.level === "operador" ? "" : l.keep ? " · senha lembrada" : " · senha"}</small></button>
         <button class="lg-forget" data-forget="${i}" title="Tirar este login deste PC" aria-label="Tirar este login deste PC">×</button>
       </div>`).join("");
     $("lgSavedList").querySelectorAll("[data-i]").forEach(b => (b.onclick = () => {
       const l = logins[b.dataset.i];
-      if (l.level === "operador") { msg("Entrando…"); return send({ type: "account.pick", id: l.id }); }
+      if (l.level === "operador" || l.keep) { msg("Entrando…"); return send({ type: "account.pick", id: l.id }); }
       mode(false);
       chosen = l;
       render(acc);
@@ -66,6 +69,7 @@
     $("lgCodeRow").hidden = false;
     $("lgCode").value = "";
     $("lgPassRow").hidden = purpose === "signup";
+    $("lgKeepRow").hidden = true; // código do e-mail ou senha nova: “lembrar” só na entrada normal
     $("lgCodeRow").hidden = purpose === "newPassword"; // veio pelo link: só falta a senha
     $("lgPassLabel").textContent = "Senha nova (pelo menos 6 caracteres)";
     $("lgPass").value = "";
@@ -97,13 +101,13 @@
     if (chosen) {
       if (!$("lgPass").value) return msg("Digite a senha.", true);
       msg("Entrando…");
-      return send({ type: "account.pick", id: chosen.id, password: $("lgPass").value });
+      return send({ type: "account.pick", id: chosen.id, password: $("lgPass").value, keep: $("lgKeep").checked });
     }
     const email = $("lgEmail").value.trim(), password = $("lgPass").value;
     if (!email || !password) return msg("Digite o e-mail e a senha.", true);
     msg(signup ? "Criando a conta…" : "Entrando…");
     if (signup) signupPass = password;
-    send({ type: signup ? "account.signup" : "account.login", email, password });
+    send({ type: signup ? "account.signup" : "account.login", email, password, keep: !signup && $("lgKeep").checked });
   };
   $("lgPass").onkeydown = e => { if (e.key === "Enter") $("lgGo").click(); };
   $("lgForgot").onclick = () => {

@@ -480,6 +480,9 @@
       <p class="hint">O último quadradinho de cada linha abre a paleta completa (qualquer cor).</p>
       ${l.backgroundImage ? `<div class="filechip">Imagem de fundo: ${l.backgroundImage}<button id="bgImageOff">Tirar</button></div>` : ""}
       ${l.overlayImage ? `<div class="filechip">Moldura por cima: ${l.overlayImage}<button id="ovImageOff">Tirar</button></div>` : ""}
+      ${l.format !== "strip" ? "" : l.overlayImage2
+        ? `<div class="filechip">2ª tira (metade direita da folha): ${l.overlayImage2}<button id="ov2Off">Tirar</button></div>`
+        : `<button id="ov2Pick" class="ghost" title="Folha mista: a metade direita da folha sai com outra moldura, com as mesmas fotos">2ª tira com outra moldura (folha mista)</button>`}
       ${section("Contorno da folha", l.frameWidth > 0, `<p class="hint">Linha em volta da folha inteira (na tirinha, de cada tira). 36 px = na margem de segurança.</p>
         ${slider("Espessura (px)", "frameWidth", 0, 60, "pixels")}${slider("Distância da borda do papel (px)", "frameInset", 0, 300, "pixels")}${slider("Cantos (px)", "frameRadius", 0, 300, "pixels")}
         <label>Cor</label><div class="swatches" data-colors="frameColor"></div>`)}
@@ -507,6 +510,8 @@
     $("bgImage").onclick = () => send({ type: "layouts.addImage", id: l.id, role: "background" });
     if ($("bgImageOff")) $("bgImageOff").onclick = () => { l.backgroundImage = null; renderProps(); changed(); };
     if ($("ovImageOff")) $("ovImageOff").onclick = () => { l.overlayImage = null; renderProps(); changed(); };
+    if ($("ov2Pick")) $("ov2Pick").onclick = () => send({ type: "layouts.addImage", id: l.id, role: "overlay2" });
+    if ($("ov2Off")) $("ov2Off").onclick = () => { l.overlayImage2 = null; renderProps(); changed(); };
     bindProps(p, { kind: "doc" }, l);
   }
 
@@ -695,6 +700,7 @@
     for (const i of l.images) Object.assign(i, { x: Math.round(i.x * sx), y: Math.round(i.y * sy), w: Math.round(i.w * k), h: Math.round(i.h * k) });
     for (const t of l.texts) Object.assign(t, { x: Math.round(t.x * sx), y: Math.round(t.y * sy), w: Math.round(t.w * sx), size: Math.max(8, Math.round(t.size * k)) });
     l.format = format;
+    if (format !== "strip") l.overlayImage2 = null; // a 2ª tira só existe na tirinha
     select(null);
     fit();
     changed();
@@ -707,7 +713,7 @@
     const sheet = { w: f.w * (twice ? 2 : 1), h: f.h };
     $("edPreview").hidden = false;
     $("edPreviewInfo").textContent = twice
-      ? "Folha 10×15 como sai da impressora: duas tiras iguais, cortadas no meio."
+      ? `Folha 10×15 como sai da impressora: ${ed.layout.overlayImage2 ? "a tira e a 2ª tira, com as mesmas fotos" : "duas tiras iguais"}, cortadas no meio.`
       : `Folha ${LABEL[ed.layout.format]} como sai da impressora.`;
     const box = $("edPreviewSheet").getBoundingClientRect();
     const view = Math.min((box.width - 48) / sheet.w, (box.height - 48) / sheet.h);
@@ -758,7 +764,10 @@
     if (!ed) return;
     const f = F(ed.layout);
     if (m.role === "background") ed.layout.backgroundImage = m.file;
-    else if (m.frame && confirm(`Esta imagem tem o tamanho da folha e partes transparentes: parece uma moldura.\n\nUsar como moldura por cima das fotos${m.slots.length ? ` e encaixar as fotos nas ${plural(m.slots.length, "janela")}` : ""}?\n(Cancelar = usar como imagem solta)`)) {
+    else if (m.role === "overlay2") {
+      ed.layout.overlayImage2 = m.file;
+      if (Math.abs(m.width / m.height / (f.w / f.h) - 1) > 0.03) toast(`A 2ª tira (${m.width}×${m.height}) não tem a proporção da tirinha; ela foi esticada. Confira em Visualizar.`, true);
+    } else if (m.frame && confirm(`Esta imagem tem o tamanho da folha e partes transparentes: parece uma moldura.\n\nUsar como moldura por cima das fotos${m.slots.length ? ` e encaixar as fotos nas ${plural(m.slots.length, "janela")}` : ""}?\n(Cancelar = usar como imagem solta)`)) {
       ed.layout.overlayImage = m.file;
       if (m.slots.length) ed.layout.slots = m.slots.map(s => ({ ...s, ratio: "livre" }));
       normalize(ed.layout);
