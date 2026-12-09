@@ -385,7 +385,8 @@ document.body.classList.add("panel", "web");
       check(im.opacity >= 10 && im.opacity <= 100, "Transparência da imagem inválida.");
       rot(im.rotation, "imagem"); shadow(im, "imagem");
     }
-    fileOk(l.backgroundImage); fileOk(l.overlayImage);
+    fileOk(l.backgroundImage); fileOk(l.overlayImage); fileOk(l.overlayImage2);
+    check(!l.overlayImage2 || l.format === "strip", "A 2ª tira (folha mista) só existe no formato Tirinha 5×15.");
   }
   async function saveLayout(l) {
     // campos que o app sempre grava (layouts antigos e o editor podem mandar sem eles)
@@ -474,7 +475,7 @@ document.body.classList.add("panel", "web");
   }
 
   async function addImage(id, role) {
-    const base = { background: "fundo", image: "imagem" }[role] ?? fail("Tipo de imagem inválido.");
+    const base = { background: "fundo", image: "imagem", overlay2: "moldura-2" }[role] ?? fail("Tipo de imagem inválido.");
     const file = await pickFile("image/png,image/jpeg");
     if (!file) return null;
     check([".png", ".jpg", ".jpeg"].includes(extOf(file.name)), "Use imagens PNG ou JPG.");
