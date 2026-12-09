@@ -27,9 +27,10 @@
     $("galGrid").hidden = !!item;
     if (!item) return;
     $("galImg").src = item.url;
-    copies = Math.min(2, Math.max(1, ev.copiesPerSession || 1));
+    copies = 1;
     $("galCopies").textContent = copies;
-    $("galPrintRow").hidden = !ev.print;
+    // folha que já saiu o máximo de cópias: sem Imprimir e sem aviso (o convidado não deve saber de limite)
+    $("galPrintRow").hidden = !ev.print || !(item.left > 0);
   }
 
   host?.addEventListener("message", e => {
@@ -52,7 +53,7 @@
   $("galClose").onclick = e => { e.stopPropagation(); close(); };
   $("galBack").onclick = e => { e.stopPropagation(); detail(null); };
   $("galMinus").onclick = () => ($("galCopies").textContent = copies = Math.max(1, copies - 1));
-  $("galPlus").onclick = () => ($("galCopies").textContent = copies = Math.min(3, copies + 1));
+  $("galPlus").onclick = () => ($("galCopies").textContent = copies = Math.min(current.left, copies + 1)); // só até o que falta
   $("galDelete").onclick = async e => {
     e.stopPropagation();
     const item = current;
@@ -64,6 +65,7 @@
   };
   $("galPrint").onclick = () => {
     send({ type: "gallery.print", name: current.name, copies });
+    current.left -= copies; // a lista nova vem do app logo depois da impressão
     detail(null);
   };
 

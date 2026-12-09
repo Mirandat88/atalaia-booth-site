@@ -546,8 +546,16 @@ document.body.classList.add("panel", "web");
       case "events.delete": await del([evPath(m.id)]); return sendEvents();
       case "events.close": await closeEvent(m.id); await Promise.all([sendEvents(), sendLayouts(), sendThemes()]); return out({ type: "info", message: "Evento encerrado: foi para o Histórico." });
       case "events.reopen": await reopenEvent(m.id, m.password); return Promise.all([sendEvents(), sendLayouts(), sendThemes()]);
-      case "events.summary": case "events.mail": case "events.folder":
-        return out({ type: "notice", message: "Os contadores e as fotos ficam no equipamento: veja no app." });
+      case "events.summary": summaryId = m.id; return out({ type: "eventSummary", id: m.id, summary: await summaryOf(m.id) });
+      case "events.mail": {
+        const s = await summaryOf(m.id);
+        const body = `Resumo do evento ${s.name} (${s.date})\n\nFotos tiradas: ${s.photos}\nSessões: ${s.sessions}\nImpressões: ${s.prints}\nTempo do evento ativo: ${s.time}\n\n`
+          + (s.pcs ?? []).map(p => `${p.name}: ${p.photos} fotos, ${p.sessions} sessões, ${p.prints} impressões\n`).join("")
+          + (s.galleryUrl ? `\nFotos online: ${s.galleryUrl}\n` : "");
+        location.href = `mailto:?subject=${encodeURIComponent("Resumo do evento " + s.name)}&body=${encodeURIComponent(body)}`;
+        return;
+      }
+      case "events.folder": return out({ type: "notice", message: "As fotos ficam no equipamento: veja no app." });
 
       case "layouts.list": return sendLayouts();
       case "layouts.create": return out({ type: "layoutOpen", layout: await fromTemplate(m.template, m.name) });
@@ -642,6 +650,24 @@ document.body.classList.add("panel", "web");
     if (q.get("type") === "recovery") { recovering = true; setTimeout(() => { sendAccount(); out({ type: "accountCode", purpose: "newPassword", email: who.email }); }, 800); }
   })();
 
+  /**
+   * Resumo do evento como o app monta, com os contadores somados de todos os equipamentos (pcs/*.json: cada PC manda
+   * os dele depois de cada sessão). Versão antiga do app só manda os do evento ativo.
+   */
+  let summaryId = null; // resumo aberto: atualiza sozinho quando um equipamento manda números novos
+  async function summaryOf(id) {
+    const e = await json(evPath(id));
+    const pcs = (await Promise.all(under("pcs/").filter(p => p.endsWith(".json")).map(p => json(p).catch(() => null)))).filter(Boolean)
+      .map(p => ({ name: p.nome || p.pc, c: p.contadores ? p.contadores[id] : p.ativo === id && p.fotos != null ? p : null }))
+      .filter(x => x.c).map(x => ({ name: x.name, photos: x.c.fotos ?? 0, sessions: x.c.sessoes ?? 0, prints: x.c.impressoes ?? 0 }));
+    const sum = k => pcs.reduce((t, p) => t + p[k], 0), s = e.activeSeconds ?? 0;
+    return {
+      name: e.name, date: e.date.split("-").reverse().join("/"), photos: sum("photos"), sessions: sum("sessions"), prints: sum("prints"),
+      time: s < 60 ? "menos de 1 min" : s < 3600 ? `${Math.floor(s / 60)} min` : `${Math.floor(s / 3600)} h ${String(Math.floor(s % 3600 / 60)).padStart(2, "0")} min`,
+      galleryUrl: e.galleryUrl || null, galleryQr: null, pcs: pcs.length ? pcs : null,
+    };
+  }
+
   // mudanças feitas nos equipamentos (ou em outra aba) aparecem aqui sem recarregar
   let lastSig = "";
   setInterval(async () => {
@@ -650,7 +676,10 @@ document.body.classList.add("panel", "web");
       const before = [...files].map(([p, f]) => p + f.hash).join();
       await loadIndex();
       const after = [...files].map(([p, f]) => p + f.hash).join();
-      if (lastSig && before !== after) await sendAll();
+      if (lastSig && before !== after) {
+        await sendAll();
+        if (summaryId && !$("modalSummary").hidden && exists(evPath(summaryId))) out({ type: "eventSummary", id: summaryId, summary: await summaryOf(summaryId) });
+      }
       lastSig = after;
     } catch { } // sem internet: tenta de novo daqui a pouco
   }, 15000);

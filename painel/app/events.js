@@ -391,6 +391,10 @@
         $("sumSessions").textContent = n(s.sessions);
         $("sumPrints").textContent = n(s.prints);
         $("sumTime").textContent = s.time;
+        // o evento rodou em mais de um equipamento: o total acima é a soma, e aqui quanto cada um fez
+        $("sumPcs").innerHTML = (s.pcs ?? []).map(p => `<b>${esc(p.name)}</b>: ${n(p.photos)} fotos · ${n(p.sessions)} sessões · ${n(p.prints)} impressões`).join("<br>");
+        $("sumPcs").hidden = !s.pcs?.length;
+        $("sumFolder").hidden = !!window.PANEL; // as fotos ficam no equipamento
         // galeria online (pasta do evento no Google Drive): link e QR
         $("sumLink").innerHTML = s.galleryUrl ? `<a href="${esc(s.galleryUrl)}" target="_blank" rel="noopener">${esc(s.galleryUrl)}</a>`
           : "O link aparece quando o Google Drive estiver conectado (Configurações → Fotos).";
