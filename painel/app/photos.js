@@ -3,7 +3,7 @@
   $("phPick").onclick = () => send({ type: "photos.pickFolder" });
   $("phOpen").onclick = () => send({ type: "photos.open" });
   $("phReset").onclick = () => send({ type: "photos.resetFolder" });
-  const save = () => send({ type: "photos.save", saveOriginals: $("phOriginals").checked, uploadSingles: $("phSingles").checked });
+  const save = () => send({ type: "photos.save", saveOriginals: $("phOriginals").checked, uploadSingles: $("phSingles").checked, cleanAfterUpload: $("phClean").checked });
   for (const id of ["phOriginals", "phSingles"]) $(id).onchange = save;
 
   $("phConnect").onclick = () => send({ type: "drive.connect" });
@@ -32,6 +32,7 @@
     $("phReset").hidden = m.isDefault;
     $("phOriginals").checked = m.saveOriginals;
     $("phSingles").checked = m.uploadSingles;
+    $("phClean").checked = m.cleanAfterUpload;
   });
   document.addEventListener("screen", e => { if (e.detail === "photos") { send({ type: "photos.get" }); send({ type: "drive.get" }); } });
 })();
