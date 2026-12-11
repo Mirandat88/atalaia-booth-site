@@ -90,6 +90,7 @@
     const now = $("runMiniNow");
     if (i == null || !mini.layout.slots[i]) { now.hidden = true; return; }
     const sl = mini.layout.slots[i], s = mini.s;
+    run.style.setProperty("--ar", sl.w / sl.h); // a câmera ao vivo no formato desta janela (o recorte da foto impressa)
     Object.assign(now.style, { left: sl.x * s + "px", top: sl.y * s + "px", width: sl.w * s + "px", height: sl.h * s + "px" });
     now.hidden = false;
   }

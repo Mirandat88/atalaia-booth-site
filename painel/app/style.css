@@ -611,7 +611,7 @@ button.sizelock.on{border-color:var(--champ);color:var(--champ)}
 .bgpick img{width:180px;height:120px;object-fit:cover;border-radius:10px;display:block;background:#222}
 .bgpick button{position:absolute;top:6px;right:6px}
 .run-shotbox{position:relative}
-.run-shotbox img{max-height:60vh;max-width:72vw;border:8px solid #fff;box-shadow:0 24px 70px rgba(0,0,0,.55);display:block}
+.run-shotbox img{width:min(72vw,60vh * var(--ar));aspect-ratio:var(--ar);object-fit:cover;border:8px solid #fff;box-shadow:0 24px 70px rgba(0,0,0,.55);display:block}
 .run-shotbox span{position:absolute;left:50%;top:-44px;translate:-50% 0;font:500 16px var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--h-accent);white-space:nowrap}
 .run-actions{display:flex;gap:26px;flex-wrap:wrap;justify-content:center}
 .run-btn{font:500 clamp(18px,1.5vw,26px) var(--sans);letter-spacing:.14em;text-transform:uppercase;padding:22px 46px;border-radius:999px;background:var(--h-accent);color:#141210;border:2px solid var(--h-accent);min-width:270px;cursor:pointer}
@@ -651,12 +651,17 @@ button.sizelock.on{border-color:var(--champ);color:var(--champ)}
 /* moldura da sessão: a câmera no meio; em cima o nome do evento, a data e a hora; na lateral o layout e o QR das fotos
    ao vivo (a miniatura não fica mais por cima da câmera). As frases e a contagem ficam no meio da câmera. */
 .guest-run{--fr-top:11vh;--fr-side:25vw;--fr-gap:2.4vw;--fr-bottom:3.5vh}
-.run-live{top:var(--fr-top);left:var(--fr-gap);width:calc(100% - var(--fr-gap) - var(--fr-side));height:calc(100% - var(--fr-top) - var(--fr-bottom));border-radius:18px;border:2px solid color-mix(in srgb,var(--h-accent) 70%,transparent);box-shadow:0 20px 60px rgba(0,0,0,.45)}
-.run-shade{inset:var(--fr-top) var(--fr-side) var(--fr-bottom) var(--fr-gap);border-radius:18px}
+/* a câmera ao vivo tem o formato da janela da próxima foto (--ar, posto pelo guest.js) e o mesmo recorte do centro que
+   o layout faz: o que aparece é o que sai. Fica do maior tamanho que cabe no espaço (--aw × --ah), centralizada. */
+.guest-run{--ar:1.5;--aw:calc(100vw - var(--fr-gap) - var(--fr-side));--ah:calc(100vh - var(--fr-top) - var(--fr-bottom));
+  --lw:min(var(--aw),var(--ah) * var(--ar));--lh:min(var(--ah),var(--aw) / var(--ar));
+  --lx:calc(var(--fr-gap) + (var(--aw) - var(--lw)) / 2);--ly:calc(var(--fr-top) + (var(--ah) - var(--lh)) / 2)}
+.run-live,.run-shade{inset:auto;top:var(--ly);left:var(--lx);width:var(--lw);height:var(--lh);border-radius:18px}
+.run-live{border:2px solid color-mix(in srgb,var(--h-accent) 70%,transparent);box-shadow:0 20px 60px rgba(0,0,0,.45)}
 .guest-run:is([data-part=say],[data-part=count],[data-part=review]){padding:var(--fr-top) var(--fr-side) var(--fr-bottom) var(--fr-gap)}
 .guest-run:is([data-part=say],[data-part=count],[data-part=review]) .run-part{max-width:calc(100% - 8vmin)} /* a frase cabe na câmera */
 .guest-run:is([data-part=say],[data-part=count],[data-part=review]) .run-say{max-width:100%;font-size:clamp(34px,min(4.6vw,7vh),100px);overflow-wrap:break-word}
-.run-dots{top:calc(var(--fr-top) + 20px);left:calc(var(--fr-gap) + (100% - var(--fr-gap) - var(--fr-side)) / 2)}
+.run-dots{top:calc(var(--ly) + 20px);left:calc(var(--fr-gap) + (100% - var(--fr-gap) - var(--fr-side)) / 2)}
 .run-head{position:absolute;top:0;left:0;right:0;height:var(--fr-top);display:flex;align-items:center;gap:22px;padding:0 var(--fr-gap) 0 calc(var(--fr-gap) + 70px);z-index:3;color:var(--h-text);pointer-events:none}
 .run-head b{font:var(--h-font);font-size:clamp(26px,2.4vw,46px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50vw}
 .run-head span{font:500 clamp(13px,1vw,18px) var(--sans);letter-spacing:.18em;color:var(--h-accent);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
