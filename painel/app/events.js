@@ -153,7 +153,12 @@
     $("efPwLabel").textContent = hasPw ? "Trocar a senha do evento (deixe em branco para manter)" : "Senha do evento (obrigatória)";
     $("efPw").placeholder = hasPw ? "Nova senha" : "Senha (mín. 4)";
     $("efPwCur").hidden = !hasPw; // trocar a senha pede a atual
-    segment("efProduct", ev.product, v => (ev.product = v));
+    segment("efProduct", ev.product, v => {
+      ev.product = v;
+      // frase padrão acompanha o equipamento: no Espelho Mágico o convidado se posiciona, não toca na tela
+      const touch = "Toque na tela e sorria!", mirror = "Se posicione e sorria!";
+      if (ev.phrase === touch || ev.phrase === mirror) $("efPhrase").value = ev.phrase = v === "espelho" ? mirror : touch;
+    });
     $("efHashRow").hidden = ev.product !== "instaprint";
     $("efHashtag").value = ev.hashtag ?? "";
     toggle("efPrint", ev.print, v => { ev.print = v; renderForm(); });
