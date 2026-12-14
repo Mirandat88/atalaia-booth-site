@@ -195,7 +195,8 @@
     guestEv = ev;
     send({ type: "layouts.list" }); // layouts atualizados para a sessão
     setTheme(ev.theme || "visualize");
-    setPhrase(ev.phrase || "");
+    // espelho com a frase padrão de toque: a do espelho (igual ao EventStore.ScreenPhrase do app)
+    setPhrase(ev.product === "espelho" && ev.phrase === "Toque na tela e sorria!" ? "Se posicione e sorria!" : ev.phrase || "");
     $("homeEvName").textContent = ev.name;
     showHome(true);
     if (ev.product === "instaprint") InstaPanel.open(ev); else InstaPanel.close(); // InstaPrint: a tela do evento é o painel de aprovação
@@ -239,6 +240,41 @@
     if (e.key === "Escape" && fullscreen) send({ type: "fullscreen", on: false });
   });
 
+  // ===================== próximos eventos na tela de espera: tocar 2 vezes ativa e entra =====================
+
+  const PRODUCT = { totem: "Totem", cabine: "Cabine", espelho: "Espelho Mágico", instaprint: "InstaPrint" };
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const until = d => {
+    const days = Math.round((new Date(d + "T00:00") - new Date(new Date().toDateString())) / 864e5);
+    return days <= 0 ? "hoje" : days === 1 ? "amanhã" : `em ${days} dias`;
+  };
+  let allEvents = [], activeId = null, enterId = null, tapId = null, tapAt = 0;
+  function renderNext() {
+    // os que ainda não foram encerrados, de hoje em diante (o ativo sempre aparece, mesmo de data passada)
+    const list = allEvents.filter(e => !e.closed && (e.date >= today() || e.id === activeId))
+      .sort((a, b) => (b.id === activeId) - (a.id === activeId) || a.date.localeCompare(b.date)).slice(0, 8);
+    $("homeNext").hidden = !list.length;
+    document.querySelector(".home-idle").classList.toggle("has-next", list.length > 0);
+    $("homeNextList").replaceChildren(...list.map(ev => {
+      const li = document.createElement("li"), on = ev.id === activeId;
+      li.className = on ? "on" : "";
+      li.innerHTML = "<strong></strong><small></small><small></small>";
+      li.children[0].textContent = ev.name;
+      li.children[1].innerHTML = `${ev.date.split("-").reverse().join("/")} · <em>${on ? "ativo" : until(ev.date)}</em> · ${PRODUCT[ev.product] ?? ""}`;
+      li.children[2].textContent = [ev.client, ev.place].filter(Boolean).join(" · ") || "\u00a0";
+      li.onclick = () => {
+        const now = performance.now(), second = tapId === ev.id && now - tapAt < 600; // 2 toques (mouse ou dedo)
+        tapId = second ? null : ev.id; tapAt = now;
+        $("homeNextList").querySelectorAll("li").forEach(x => x.classList.toggle("sel", x === li && !second));
+        if (!second) return;
+        if (ev.id === activeId) return showGuest(ev);
+        enterId = ev.id; // o app ativa e devolve a lista com ele ativo: aí abre a tela
+        send({ type: "events.activate", id: ev.id });
+      };
+      return li;
+    }));
+  }
+
   // canto da tela do evento: o QR das fotos ao vivo (galeria online); sem galeria, o contato da empresa
   let contactQr = "", galleryQr = null;
   function miniQr() {
@@ -251,9 +287,12 @@
     switch (m.type) {
       case "events":
         activeEv = m.list.find(e => e.id === m.activeId) ?? null;
-        refreshActive();
+        allEvents = m.list; activeId = m.activeId;
+        refreshActive(); renderNext();
+        if (enterId && enterId === m.activeId && activeEv) { enterId = null; showGuest(activeEv); }
         break;
       case "counters": counters = m.counters; refreshActive(); break;
+      case "error": case "notice": enterId = null; break; // não ativou (ex.: encerrado): não entra depois sozinho
       case "home":
         $("homeQrPhone").textContent = m.phone;
         $("homeQr").innerHTML = m.qr;

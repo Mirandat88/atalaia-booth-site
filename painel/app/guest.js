@@ -104,7 +104,7 @@
     img.src = url;
     await img.decode().catch(() => {});
     $("runShotNo").textContent = `Foto ${i + 1} de ${n}`;
-    for (const [el, cls] of [[box, "slam"], [run, "shake"]]) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+    box.classList.remove("slam"); void box.offsetWidth; box.classList.add("slam"); // só a foto entra; a tela não treme (Thiago, 14/12/2026)
     const bar = $("runReviewBar");
     bar.style.transition = "none"; bar.style.width = "100%";
     requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = `width ${secs}s linear`; bar.style.width = "0%"; }));
@@ -224,7 +224,6 @@
       im.style.setProperty("--r", (i % 2 ? 1 : -1) * (3 + Math.random() * 5) + "deg");
       pile.append(im);
       pics.push(im);
-      run.classList.remove("shake"); void run.offsetWidth; run.classList.add("shake");
       await pause(3500); alive(t); // cada foto fica 3,5 s antes da próxima
     }
     await pause(500); alive(t);
