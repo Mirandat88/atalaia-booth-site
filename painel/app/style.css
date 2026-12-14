@@ -410,8 +410,7 @@ button.sizelock.on{border-color:var(--champ);color:var(--champ)}
 .home.guest .home-guest{display:flex}
 .home-idle.has-next{padding-left:calc(clamp(260px,18vw,340px) + 70px)} /* lista à esquerda, QR à direita, logo no meio */
 .home-next{position:absolute;left:42px;top:50%;translate:0 -50%;width:clamp(260px,18vw,340px);max-height:calc(100vh - 220px);padding:22px 18px;border:1px solid color-mix(in srgb,var(--champ) 45%,transparent);border-radius:18px;background:color-mix(in srgb,var(--noir) 88%,transparent);color:var(--marfim);display:flex;flex-direction:column;gap:4px}
-.home-next>b{font:500 clamp(18px,1.3vw,24px) var(--sans);text-align:center}
-.home-next>span{font-size:clamp(12px,.8vw,15px);color:var(--linho);text-align:center;margin-bottom:10px}
+.home-next>b{font:500 clamp(18px,1.3vw,24px) var(--sans);text-align:center;margin-bottom:10px}
 .home-next ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0}
 .home-next li{padding:12px 14px;border:1px solid color-mix(in srgb,var(--champ) 22%,transparent);border-radius:12px;cursor:pointer;user-select:none;transition:border-color .2s,background .2s}
 .home-next li:hover,.home-next li.sel{border-color:var(--champ);background:color-mix(in srgb,var(--champ) 10%,transparent)}
