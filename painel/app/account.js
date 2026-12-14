@@ -6,6 +6,7 @@
   let signupPass = ""; // a senha que acabou de criar: depois de abrir o link, “Entrar” usa ela (sem digitar de novo)
   let chosen = null, other = false; // login guardado escolhido (que pede senha) / “Entrar com outra conta”
   $("lgKeepRow").hidden = !!window.PANEL;
+  if (!window.PANEL) $("lgMode").hidden = $("acOut").hidden = true; // equipamento: só a conta visualize360, sem criar conta nem trocar usuário
   $("lgShow").onclick = () => {
     const show = $("lgPass").type === "password";
     $("lgPass").type = show ? "text" : "password";
@@ -193,7 +194,8 @@
     if (!m) return;
     $("login").hidden = m.ready;
     const entering = m.unlocked === false; // app: ainda escolhendo quem entra nesta abertura (o painel online não tem isso)
-    const saved = entering && (m.logins ?? []).length > 0 && !chosen && !other && !pending;
+    const saved = false; // 14/12/2026: o equipamento entra sozinho na conta visualize360 (sem escolher quem usa)
+    if (!window.PANEL && !$("lgEmail").value) $("lgEmail").value = "visualize360rec@gmail.com";
     $("lgSaved").hidden = !saved;
     if (saved) { renderSaved(m.logins); $("lgTitle").textContent = "Quem vai usar?"; }
     $("lgForm").hidden = saved || (m.logged && !entering && pending?.purpose !== "newPassword");

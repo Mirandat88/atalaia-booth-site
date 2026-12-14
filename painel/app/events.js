@@ -107,7 +107,7 @@
       });
       card.querySelector("[data-a=close]")?.addEventListener("click", () => {
         if (!confirm(`Encerrar o evento “${ev.name}”?\n\nEle vai para o Histórico${on ? " e deixa de ser o ativo" : ""}. Para reabrir depois, só com a senha do evento.`)) return;
-        if (!confirm(`Confirme de novo: encerrar “${ev.name}” agora?\n\nO resumo (fotos, sessões, impressões, tempo e link) abre na tela e no e-mail.`)) return;
+        if (!confirm(`Confirme de novo: encerrar “${ev.name}” agora?\n\nO resumo (fotos, sessões, impressões, tempo e link) abre na tela, e o link das fotos vai para o grupo Avisos no WhatsApp.`)) return;
         send({ type: "events.close", id: ev.id });
       });
       card.querySelector("[data-a=dup]").onclick = () => send({ type: "events.duplicate", id: ev.id });
@@ -406,7 +406,6 @@
         $("sumLink").querySelector("a")?.addEventListener("click", e => { if (!window.PANEL) { e.preventDefault(); send({ type: "openGallery", url: s.galleryUrl }); } });
         $("sumQr").innerHTML = s.galleryQr ?? "";
         $("sumQr").hidden = !s.galleryQr;
-        $("sumMail").onclick = () => send({ type: "events.mail", id: m.id });
         $("sumFolder").onclick = () => send({ type: "events.folder", id: m.id });
         $("modalSummary").hidden = false;
         break;

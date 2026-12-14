@@ -547,14 +547,6 @@ document.body.classList.add("panel", "web");
       case "events.close": await closeEvent(m.id); await Promise.all([sendEvents(), sendLayouts(), sendThemes()]); return out({ type: "info", message: "Evento encerrado: foi para o Histórico." });
       case "events.reopen": await reopenEvent(m.id, m.password); return Promise.all([sendEvents(), sendLayouts(), sendThemes()]);
       case "events.summary": summaryId = m.id; return out({ type: "eventSummary", id: m.id, summary: await summaryOf(m.id) });
-      case "events.mail": {
-        const s = await summaryOf(m.id);
-        const body = `Resumo do evento ${s.name} (${s.date})\n\nFotos tiradas: ${s.photos}\nSessões: ${s.sessions}\nImpressões: ${s.prints}\nTempo do evento ativo: ${s.time}\n\n`
-          + (s.pcs ?? []).map(p => `${p.name}: ${p.photos} fotos, ${p.sessions} sessões, ${p.prints} impressões\n`).join("")
-          + (s.galleryUrl ? `\nFotos online: ${s.galleryUrl}\n` : "");
-        location.href = `mailto:?subject=${encodeURIComponent("Resumo do evento " + s.name)}&body=${encodeURIComponent(body)}`;
-        return;
-      }
       case "events.folder": return out({ type: "notice", message: "As fotos ficam no equipamento: veja no app." });
 
       case "layouts.list": return sendLayouts();
